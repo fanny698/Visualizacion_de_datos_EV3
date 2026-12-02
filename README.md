@@ -1,20 +1,29 @@
-# StreamView Analytics · EP5 y EP6
+# StreamView Analytics · Evaluación Final Transversal (EFT)
 
-Proyecto de **ADY1104 Visualización de Datos** (Duoc UC, 2026). Solución de visualización para StreamView Analytics: un **dashboard interactivo en Power BI** (8 páginas), un **informe ejecutivo** y una **presentación**, construidos sobre el catálogo integrado de películas y series (31.991 títulos: 16.000 películas y 15.991 series).
+Proyecto de **ADY1104 Visualización de Datos** (Duoc UC, 2026). Solución integral de visualización para StreamView Analytics: un **dashboard interactivo en Power BI** (8 páginas), un **informe ejecutivo** y una **presentación ejecutiva**, construidos sobre el catálogo integrado de películas y series (31.991 títulos: 16.000 películas y 15.991 series).
 
 | | |
 |---|---|
 | **Equipo** | Sebastián Aird · María Calfileo · Stephanie Chamorro · Rocío Cruces |
-| **Docente** | Alicia Ramos |
-| **Evaluaciones** | EP5 (encargo: informe y dashboard) · EP6 (presentación y defensa) |
+| **Docente** | Alicia Ramos · Sección 001D |
+| **Evaluación** | EFT: informe ejecutivo, dashboard, presentación y defensa individual (semana 17) |
 | **Herramientas** | Power BI Desktop · Python (pandas, matplotlib, seaborn, plotly, streamlit) · Jupyter |
 
----
+## 0. Entregables de la EFT
+
+| # | Entregable | Dónde está |
+|---|---|---|
+| 1 | Informe ejecutivo (PDF) | `Documentos/Informe_Ejecutivo_EFT_StreamView.pdf` (fuente editable: `.docx`) |
+| 2 | Dashboard interactivo | `dashboard/StreamView_Dashboard_v3_1.pbix` (Power BI) y `dashboard/app.py` (Streamlit) |
+| 3 | Presentación ejecutiva | `Documentos/Presentacion_EFT_StreamView.pptx` y `.pdf` (notas del orador con el guion) |
+| 4 | Archivos del proyecto | `src/` y `notebooks/` |
+| 5 | Datos y complementarios | `data/raw/`, `data/processed/`, `data/looker/` |
+| 6 | Carpeta profesional | esta estructura + `README.md` + `requirements.txt` |
 
 ## 1. Estructura del proyecto
 
 ```
-StreamView_Analytics_EP5_EP6/
+StreamView_Analytics_EFT/
 ├── data/
 │   ├── raw/                    CSV originales de películas y series (no se modifican)
 │   ├── processed/              catalogo_integrado.csv, resúmenes y auditoría de IDs
@@ -25,7 +34,8 @@ StreamView_Analytics_EP5_EP6/
 ├── src/
 │   ├── preprocessing.py        limpieza e integración (crea catalogo_integrado.csv)
 │   ├── export_looker.py        tabla título × género con pesos (crea la fuente del dashboard)
-│   └── analysis.py             funciones de KPIs y agregaciones usadas en los notebooks
+│   ├── analysis.py             funciones de KPIs y agregaciones usadas en los notebooks
+│   └── figura_volumen_vs_popularidad.py   Figura 2 del informe (popularidad ponderada)
 ├── dashboard/
 │   ├── StreamView_Dashboard_v3_1.pbix                    dashboard final (Power BI)
 │   └── app.py                  versión exploratoria en Streamlit + Plotly
@@ -33,9 +43,9 @@ StreamView_Analytics_EP5_EP6/
 │   ├── dashboard/              capturas de las 8 páginas del dashboard (01 a 08)
 │   └── informe/                figuras del informe ejecutivo
 ├── Documentos/
-│   ├── Informe_Ejecutivo_EP5_EP6_StreamView.pdf          informe ejecutivo (EP5)
-│   ├── Presentacion_EP6_StreamView.pdf                   presentación / resumen ejecutivo (EP6)
-│   └── etapas_previas/         entregables de EP3 (referencia)
+│   ├── Informe_Ejecutivo_EFT_StreamView.pdf / .docx      informe ejecutivo (EFT)
+│   ├── Presentacion_EFT_StreamView.pptx / .pdf           presentación de la defensa (EFT)
+│   └── etapas_previas/         entregables de EP3, EP5 y EV3 (referencia)
 ├── requirements.txt
 └── README.md
 ```
@@ -141,7 +151,7 @@ DIVIDE ( SUM ( catalogo[popularidad_x_peso] ), SUM ( catalogo[peso] ) )
 
 ## 7. Cómo reproducir
 
-Desde la carpeta `StreamView_Analytics_EP5_EP6/`:
+Desde la carpeta `StreamView_Analytics_EFT/`:
 
 1. Crear el entorno e instalar dependencias:
    ```bash
@@ -155,6 +165,7 @@ Desde la carpeta `StreamView_Analytics_EP5_EP6/`:
    python src/export_looker.py
    ```
    Los notebooks de `notebooks/` reproducen el análisis exploratorio y las figuras de `images/`.
+   La Figura 2 del informe (volumen vs. popularidad ponderada) se regenera con `python src/figura_volumen_vs_popularidad.py`.
 3. Abrir `dashboard/StreamView_Dashboard_v3_1.pbix` en Power BI Desktop. En **Transformar datos → Configuración del origen de datos → Cambiar origen**, apuntar a `data/looker/streamview_generos_looker.csv` de esta carpeta (el archivo guarda la ruta absoluta del equipo donde se creó) y presionar **Actualizar**.
 4. (Opcional) Versión Streamlit:
    ```bash
@@ -167,7 +178,11 @@ Desde la carpeta `StreamView_Analytics_EP5_EP6/`:
 - **Limitaciones:** `popularity` es un proxy y no mide reproducciones; solo el 22,1% de las películas tiene datos financieros; la muestra con tope de 1.000 títulos por tipo y año no mide el crecimiento real del catálogo; no hay fecha real de incorporación.
 - **Mejoras futuras:** pedir la extracción completa del catálogo; mostrar el tamaño de muestra en los tooltips; auditar `budget` y `revenue` en 0 frente a nulo; incorporar horas de reproducción, retención y costo de licencia por título.
 
-## 9. Correcciones aplicadas tras la revisión docente (EV3)
+## 9. Correcciones aplicadas tras la retroalimentación
+
+**EV2 (observaciones 1 a 3 del informe, sección 9.3):** valoración solo con `vote_count >= 10` (Chile: 3,96 / 4,51 / 6,53); popularidad por país separada por tipo de contenido («Latinoamérica lidera» solo es cierto en series); una única medida de popularidad ponderada por 1/n géneros (Drama-Brasil: 118,1 simple vs. 97,2 ponderado).
+
+**EV3:**
 
 | Indicador | Corrección |
 |---|---|
